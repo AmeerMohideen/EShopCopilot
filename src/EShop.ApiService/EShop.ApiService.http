@@ -1,0 +1,35 @@
+@ApiService_HostAddress = http://localhost:5428
+
+### Get all products
+GET {{ApiService_HostAddress}}/api/products
+Accept: application/json
+
+### Get product by ID
+GET {{ApiService_HostAddress}}/api/products/1
+Accept: application/json
+
+### Get a product that does not exist
+GET {{ApiService_HostAddress}}/api/products/999
+Accept: application/json
+
+### Create a product
+POST {{ApiService_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Mechanical Keyboard",
+  "description": "Compact mechanical keyboard",
+  "price": 89.99,
+  "imageUrl": "https://example.com/keyboard.jpg"
+}
+
+### Get the created product
+GET {{ApiService_HostAddress}}/api/products/3
+Accept: application/json
+
+### Delete a product
+DELETE {{ApiService_HostAddress}}/api/products/3
+
+### Verify the deleted product
+GET {{ApiService_HostAddress}}/api/products/3
+Accept: application/json
