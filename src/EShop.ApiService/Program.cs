@@ -12,6 +12,7 @@ builder.Services.AddProblemDetails();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<IProductService, ProductService>();
+builder.Services.AddSingleton<IOrderService, OrderService>();
 
 var app = builder.Build();
 
@@ -64,6 +65,22 @@ products.MapDelete("/{id:int}", async (int id, IProductService productService) =
     return deleted
         ? Results.NoContent()
         : Results.NotFound();
+});
+
+var orders = app.MapGroup("/api/orders")
+    .WithTags("Orders");
+
+orders.MapPost("/", async (CreateOrderRequest request, IOrderService orderService) =>
+{
+    var result = await orderService.CreateOrderAsync(request);
+    if (result.Order is not null)
+    {
+        return Results.Json(result.Order, statusCode: StatusCodes.Status201Created);
+    }
+
+    return result.MissingProductId is int productId
+        ? Results.NotFound(new { message = $"Product {productId} was not found." })
+        : Results.BadRequest(new { message = result.ValidationError });
 });
 
 app.MapDefaultEndpoints();

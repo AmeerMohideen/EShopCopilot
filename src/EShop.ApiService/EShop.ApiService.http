@@ -44,3 +44,55 @@ DELETE {{ApiService_HostAddress}}/api/products/3
 ### Verify the deleted product
 GET {{ApiService_HostAddress}}/api/products/3
 Accept: application/json
+
+### Place an order with multiple products
+POST {{ApiService_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Alex Customer",
+  "email": "alex@example.com",
+  "shippingAddress": "123 Main Street, Springfield",
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 2
+    },
+    {
+      "productId": 2,
+      "quantity": 1
+    }
+  ]
+}
+
+### Reject an order with an invalid quantity
+POST {{ApiService_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Alex Customer",
+  "email": "alex@example.com",
+  "shippingAddress": "123 Main Street, Springfield",
+  "items": [
+    {
+      "productId": 1,
+      "quantity": 0
+    }
+  ]
+}
+
+### Reject an order with a product that does not exist
+POST {{ApiService_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Alex Customer",
+  "email": "alex@example.com",
+  "shippingAddress": "123 Main Street, Springfield",
+  "items": [
+    {
+      "productId": 999,
+      "quantity": 1
+    }
+  ]
+}
