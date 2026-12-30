@@ -13,6 +13,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<IProductService, ProductService>();
 builder.Services.AddSingleton<IOrderService, OrderService>();
+builder.Services.AddSingleton<ICustomerService, CustomerService>();
 
 var app = builder.Build();
 
@@ -81,6 +82,49 @@ orders.MapPost("/", async (CreateOrderRequest request, IOrderService orderServic
     return result.MissingProductId is int productId
         ? Results.NotFound(new { message = $"Product {productId} was not found." })
         : Results.BadRequest(new { message = result.ValidationError });
+});
+
+var customers = app.MapGroup("/api/customers")
+    .WithTags("Customers");
+
+customers.MapGet("/", (ICustomerService customerService) =>
+    TypedResults.Ok(customerService.GetAll()));
+
+customers.MapGet("/{id:int}", (int id, ICustomerService customerService) =>
+{
+    var customer = customerService.GetById(id);
+    return customer is null
+        ? Results.NotFound()
+        : Results.Ok(customer);
+});
+
+customers.MapPost("/", (CustomerRequest request, ICustomerService customerService) =>
+{
+    var result = customerService.Create(request);
+    return result.Customer is not null
+        ? Results.Created($"/api/customers/{result.Customer.Id}", result.Customer)
+        : Results.BadRequest(new { message = result.ValidationError });
+});
+
+customers.MapPut("/{id:int}", (int id, CustomerRequest request, ICustomerService customerService) =>
+{
+    var result = customerService.Update(id, request);
+    if (result.Customer is not null)
+    {
+        return Results.NoContent();
+    }
+
+    return result.NotFound
+        ? Results.NotFound()
+        : Results.BadRequest(new { message = result.ValidationError });
+});
+
+customers.MapDelete("/{id:int}", (int id, ICustomerService customerService) =>
+{
+    var deleted = customerService.Delete(id);
+    return deleted
+        ? Results.NoContent()
+        : Results.NotFound();
 });
 
 app.MapDefaultEndpoints();

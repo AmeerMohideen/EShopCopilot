@@ -96,3 +96,52 @@ Content-Type: application/json
     }
   ]
 }
+
+### Get all customers
+GET {{ApiService_HostAddress}}/api/customers
+Accept: application/json
+
+### Create a customer
+POST {{ApiService_HostAddress}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alex Customer",
+  "email": "alex@example.com",
+  "shippingAddress": "123 Main Street, Springfield"
+}
+
+### Get a customer by ID
+GET {{ApiService_HostAddress}}/api/customers/1
+Accept: application/json
+
+### Update a customer
+PUT {{ApiService_HostAddress}}/api/customers/1
+Content-Type: application/json
+
+{
+  "name": "Alex Customer",
+  "email": "alex.updated@example.com",
+  "shippingAddress": "456 Oak Avenue, Springfield"
+}
+
+### Reject a customer with an invalid email
+POST {{ApiService_HostAddress}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Alex Customer",
+  "email": "not-an-email",
+  "shippingAddress": "123 Main Street, Springfield"
+}
+
+### Return not found for a missing customer
+GET {{ApiService_HostAddress}}/api/customers/999
+Accept: application/json
+
+### Delete a customer
+DELETE {{ApiService_HostAddress}}/api/customers/1
+
+### Verify the deleted customer is not found
+GET {{ApiService_HostAddress}}/api/customers/1
+Accept: application/json
