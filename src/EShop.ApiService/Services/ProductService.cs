@@ -69,6 +69,26 @@ public class ProductService : IProductService
         return createdProduct;
     }
 
+    public async Task<bool> UpdateProductAsync(int id, Product product)
+    {
+        await Task.CompletedTask;
+        if (!_products.TryGetValue(id, out var existingProduct))
+        {
+            return false;
+        }
+
+        var updatedProduct = new Product
+        {
+            Id = id,
+            Name = product.Name,
+            Description = product.Description,
+            Price = product.Price,
+            ImageUrl = product.ImageUrl
+        };
+
+        return _products.TryUpdate(id, updatedProduct, existingProduct);
+    }
+
     public async Task<bool> DeleteProductAsync(int id)
     {
         await Task.CompletedTask;

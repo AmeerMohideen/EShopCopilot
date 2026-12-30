@@ -27,6 +27,17 @@ Content-Type: application/json
 GET {{ApiService_HostAddress}}/api/products/3
 Accept: application/json
 
+### Update a product
+PUT {{ApiService_HostAddress}}/api/products/3
+Content-Type: application/json
+
+{
+  "name": "Mechanical Keyboard",
+  "description": "Updated compact mechanical keyboard",
+  "price": 99.99,
+  "imageUrl": "https://example.com/keyboard.jpg"
+}
+
 ### Delete a product
 DELETE {{ApiService_HostAddress}}/api/products/3
 

@@ -35,6 +35,18 @@ public class ProductApiClient(HttpClient httpClient)
             ?? throw new InvalidOperationException("The product service returned an empty response.");
     }
 
+    public async Task<bool> UpdateAsync(int id, Product product, CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.PutAsJsonAsync($"{ProductsEndpoint}/{id}", product, cancellationToken);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return false;
+        }
+
+        response.EnsureSuccessStatusCode();
+        return true;
+    }
+
     public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
     {
         using var response = await httpClient.DeleteAsync($"{ProductsEndpoint}/{id}", cancellationToken);

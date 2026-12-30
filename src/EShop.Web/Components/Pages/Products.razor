@@ -99,16 +99,57 @@
                     <div class="list-group">
                         @foreach (var product in _products)
                         {
-                            <div class="list-group-item d-flex justify-content-between align-items-start gap-3" @key="product.Id">
-                                <div>
-                                    <h3 class="h6 mb-1">@product.Name <small class="text-muted">#@product.Id</small></h3>
-                                    <p class="mb-1">@product.Description</p>
-                                    <span class="fw-semibold">@product.Price.ToString("C")</span>
+                            <div class="list-group-item" @key="product.Id">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div>
+                                        <h3 class="h6 mb-1">@product.Name <small class="text-muted">#@product.Id</small></h3>
+                                        <p class="mb-1">@product.Description</p>
+                                        <span class="fw-semibold">@product.Price.ToString("C")</span>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-outline-primary" type="button"
+                                                @onclick="() => BeginEditProduct(product)" disabled="@_isBusy">
+                                            Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" type="button"
+                                                @onclick="() => DeleteProductAsync(product.Id)" disabled="@_isBusy">
+                                            Delete
+                                        </button>
+                                    </div>
                                 </div>
-                                <button class="btn btn-sm btn-outline-danger" type="button"
-                                        @onclick="() => DeleteProductAsync(product.Id)" disabled="@_isBusy">
-                                    Delete
-                                </button>
+                                @if (_editingProductId == product.Id)
+                                {
+                                    <EditForm Model="_editProduct" OnValidSubmit="UpdateProductAsync">
+                                        <DataAnnotationsValidator />
+                                        <ValidationSummary />
+
+                                        <div class="mb-3">
+                                            <label class="form-label" for="@($"edit-product-name-{product.Id}")">Name</label>
+                                            <InputText id="@($"edit-product-name-{product.Id}")" class="form-control" @bind-Value="_editProduct.Name" />
+                                            <ValidationMessage For="@(() => _editProduct.Name)" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label" for="@($"edit-product-description-{product.Id}")">Description</label>
+                                            <InputTextArea id="@($"edit-product-description-{product.Id}")" class="form-control" @bind-Value="_editProduct.Description" />
+                                            <ValidationMessage For="@(() => _editProduct.Description)" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label" for="@($"edit-product-price-{product.Id}")">Price</label>
+                                            <InputNumber id="@($"edit-product-price-{product.Id}")" class="form-control" @bind-Value="_editProduct.Price" />
+                                            <ValidationMessage For="@(() => _editProduct.Price)" />
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label" for="@($"edit-product-image-url-{product.Id}")">Image URL</label>
+                                            <InputText id="@($"edit-product-image-url-{product.Id}")" class="form-control" @bind-Value="_editProduct.ImageUrl" />
+                                            <ValidationMessage For="@(() => _editProduct.ImageUrl)" />
+                                        </div>
+                                        <button class="btn btn-primary me-2" type="submit" disabled="@_isBusy">Save changes</button>
+                                        <button class="btn btn-outline-secondary" type="button"
+                                                @onclick="CancelEditProduct" disabled="@_isBusy">
+                                            Cancel
+                                        </button>
+                                    </EditForm>
+                                }
                             </div>
                         }
                     </div>
@@ -121,8 +162,10 @@
 @code {
     private readonly List<Product> _products = [];
     private ProductDraft _newProduct = new();
+    private ProductDraft _editProduct = new();
     private ProductLookup _lookup = new();
     private Product? _selectedProduct;
+    private int? _editingProductId;
     private string? _errorMessage;
     private string? _statusMessage;
     private bool _isBusy;
@@ -193,6 +236,74 @@
         catch (HttpRequestException exception)
         {
             _errorMessage = $"Could not create the product: {exception.Message}";
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private void BeginEditProduct(Product product)
+    {
+        _editingProductId = product.Id;
+        _editProduct = new ProductDraft
+        {
+            Name = product.Name,
+            Description = product.Description,
+            Price = product.Price,
+            ImageUrl = product.ImageUrl
+        };
+        _errorMessage = null;
+        _statusMessage = null;
+    }
+
+    private void CancelEditProduct()
+    {
+        _editingProductId = null;
+        _editProduct = new ProductDraft();
+    }
+
+    private async Task UpdateProductAsync()
+    {
+        if (_editingProductId is not int id)
+        {
+            return;
+        }
+
+        _isBusy = true;
+        _errorMessage = null;
+        _statusMessage = null;
+        try
+        {
+            var updated = await ProductApi.UpdateAsync(id, new Product
+            {
+                Id = id,
+                Name = _editProduct.Name,
+                Description = _editProduct.Description,
+                Price = _editProduct.Price,
+                ImageUrl = _editProduct.ImageUrl
+            });
+            if (!updated)
+            {
+                _errorMessage = $"No product was found with ID {id}.";
+                return;
+            }
+
+            _statusMessage = $"Updated product '{_editProduct.Name}' (ID {id}).";
+            if (_selectedProduct?.Id == id)
+            {
+                _selectedProduct.Name = _editProduct.Name;
+                _selectedProduct.Description = _editProduct.Description;
+                _selectedProduct.Price = _editProduct.Price;
+                _selectedProduct.ImageUrl = _editProduct.ImageUrl;
+            }
+
+            CancelEditProduct();
+            await LoadProductsAsync();
+        }
+        catch (HttpRequestException exception)
+        {
+            _errorMessage = $"Could not update the product: {exception.Message}";
         }
         finally
         {

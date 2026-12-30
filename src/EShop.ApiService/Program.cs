@@ -50,6 +50,14 @@ products.MapPost("/", async (Product product, IProductService productService) =>
     return TypedResults.Created($"/api/products/{createdProduct.Id}", createdProduct);
 });
 
+products.MapPut("/{id:int}", async (int id, Product product, IProductService productService) =>
+{
+    var updated = await productService.UpdateProductAsync(id, product);
+    return updated
+        ? Results.NoContent()
+        : Results.NotFound();
+});
+
 products.MapDelete("/{id:int}", async (int id, IProductService productService) =>
 {
     var deleted = await productService.DeleteProductAsync(id);

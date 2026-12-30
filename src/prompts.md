@@ -9,3 +9,9 @@ Please create the backend endpoint for product service with minimal api create s
 
 3
 Please create the frontend page for product service that can able to perform the operation like create product, Get product and delete product please create the separate page that integrated into the home page this new page consume the product servie that located in the backend endpoint.
+
+4
+Please add update endpoint in product service with minimal endpoint once added update endpoint the endpoint into the .http file.
+
+5
+Please integrate the UpdateProduct endpoint with frontend. right now we have create,delete and get now integrate the update functionality to frontend product page.
